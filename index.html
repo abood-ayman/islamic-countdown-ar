@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عداد رمضان والمناسبات الإسلامية | أداة مجانية</title>
+<meta name="description" content="كم يوم باقي على رمضان وعيد الفطر وعيد الأضحى وعاشوراء؟ عداد يومي بالتاريخين الهجري والميلادي بتقويم أم القرى. دون إرسال أي بيانات.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.7;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:1.6rem 1rem;text-align:center}
+header h1{font-size:1.5rem}
+.tagline{opacity:.92;font-size:.95rem;margin-top:.25rem}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:1rem}
+.card{background:#fff;border-radius:14px;padding:1.25rem;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:1rem}
+.card h2{font-size:1.1rem;margin-bottom:.4rem;color:#0f766e}
+label{display:block;font-weight:700;margin:.75rem 0 .3rem}
+input,select,textarea{width:100%;padding:.7rem .8rem;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:#1e293b}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+.row{display:flex;gap:.6rem}
+.row>*{flex:1;min-width:0}
+button{display:inline-block;width:100%;padding:.8rem;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:1rem}
+button:hover{background:#115e59}
+button.ghost{background:#e2e8f0;color:#1e293b}
+.result{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:1rem;margin-top:1rem;font-size:1.05rem;word-break:break-word}
+.result b{color:#047857}
+.result.warn{background:#fffbeb;border-color:#fcd34d}
+.result.warn b{color:#b45309}
+.result.bad{background:#fef2f2;border-color:#fca5a5}
+.result.bad b{color:#b91c1c}
+.muted{color:#64748b;font-size:.85rem}
+footer{background:#0f172a;color:#94a3b8;text-align:center;padding:1.2rem 1rem;font-size:.85rem;line-height:1.9}
+footer a{color:#5eead4}
+table{width:100%;border-collapse:collapse;margin-top:.5rem}
+th,td{padding:.5rem;border-bottom:1px solid #e2e8f0;text-align:right;font-size:.95rem}
+.big{font-size:1.6rem;font-weight:800}
+.hidden{display:none}
+.chk{display:flex;align-items:center;gap:.5rem;margin:.3rem 0}
+.chk input{width:auto}
+
+</style>
+</head>
+<body>
+<header>
+<h1>عداد المناسبات الإسلامية</h1>
+<p class="tagline">باقي كام يوم على رمضان والعيد؟ عرفها بالهجري والميلادي</p>
+</header>
+<main>
+<div class="card">
+<h2>المناسبات القادمة</h2>
+<button onclick="calc()">اعرض العداد</button>
+<div id="out" class="result hidden"></div>
+</div>
+<div class="card">
+<h2>ملحوظة</h2>
+<p>الحساب بتقويم أم القرى المعتمد إلكترونيًا، وقد يختلف يوم واحد عن إعلان الرؤية الرسمي في بلدك، خاصة لبداية رمضان والأعياد.</p>
+</div>
+
+</main>
+<footer>
+<p>تعمل هذه الأداة بالكامل على جهازك، ولا تُحفظ أو تُرسل أي بيانات إلى أي خادم.</p>
+<p>أداة مجانية مفتوحة المصدر · بُنيت بمساعدة أدوات ذكاء اصطناعي · <a href="https://github.com/abood-ayman/islamic-countdown-ar">الكود على GitHub</a></p>
+</footer>
+<script>
+window.__jserrors=[];window.addEventListener('error',function(e){window.__jserrors.push(String(e.message))});
+const g = id => document.getElementById(id);
+const DAY = 86400000;
+const partsFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' });
+const longFmt = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+const gregFmt = new Intl.DateTimeFormat('ar-EG-u-ca-gregory', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+
+function partsOf(date) {
+  const o = {};
+  for (const p of partsFmt.formatToParts(date)) if (p.type !== 'literal') o[p.type] = p.value;
+  return { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
+}
+
+function nextOf(m, d, from) {
+  for (let t = from.getTime(), i = 0; i < 400; i++, t += DAY) {
+    const p = partsOf(new Date(t));
+    if (p.m === m && p.d === d) return new Date(t);
+  }
+  return null;
+}
+
+const EVENTS = [
+  { name: 'رمضان', m: 9, d: 1 },
+  { name: 'عيد الفطر', m: 10, d: 1 },
+  { name: 'عيد الأضحى', m: 12, d: 10 },
+  { name: 'عاشوراء', m: 1, d: 10 },
+];
+
+const ar = n => n.toLocaleString('ar-EG');
+
+function calc() {
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const el = g('out');
+  el.classList.remove('hidden');
+  const rows = EVENTS.map(e => {
+    const n = nextOf(e.m, e.d, today);
+    return { name: e.name, date: n, days: Math.round((n - today) / DAY) };
+  }).sort((a, b) => a.days - b.days);
+  let h = '<p class="big">أقرب مناسبة: <b>' + rows[0].name + '</b> بعد <b>' + ar(rows[0].days) + ' يوم</b></p><ul>';
+  for (const r of rows) {
+    h += '<li><b>' + r.name + '</b>: ' + ar(r.days) + ' يوم — ' + longFmt.format(r.date) + ' (' + gregFmt.format(r.date) + ')</li>';
+  }
+  h += '</ul><p class="muted">تاريخ اليوم بالهجري: ' + longFmt.format(today) + '</p>';
+  el.innerHTML = h;
+}
+
+window.__test = function () {
+  const from = new Date(Date.UTC(2026, 10, 26));
+  const r = nextOf(9, 1, from);
+  const ef = nextOf(10, 1, from);
+  const ad = nextOf(12, 10, from);
+  const ash = nextOf(1, 10, from);
+  const ok =
+    r.toISOString().slice(0, 10) === '2027-02-08' && Math.round((r - from) / DAY) === 74 &&
+    ef.toISOString().slice(0, 10) === '2027-03-09' && Math.round((ef - from) / DAY) === 103 &&
+    ad.toISOString().slice(0, 10) === '2027-05-16' && Math.round((ad - from) / DAY) === 171 &&
+    ash.toISOString().slice(0, 10) === '2027-06-15' && Math.round((ash - from) / DAY) === 201;
+  return { pass: ok, details: { r, ef, ad, ash } };
+};
+
+window.__demo = function () { calc(); };
+
+</script>
+</body>
+</html>
